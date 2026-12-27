@@ -52,7 +52,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 }
 .nav-inner {
   max-width: var(--maxw); margin: 0 auto;
-  padding: 18px var(--pad);
+  padding: calc(18px + env(safe-area-inset-top, 0px)) var(--pad) 18px;
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
 }
 .brand { text-decoration: none; color: var(--ink); display: flex; flex-direction: column; line-height: 1.3; }
@@ -86,6 +86,15 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 }
 .nav-toggle.open span:first-child { transform: translateY(3.75px) rotate(45deg); }
 .nav-toggle.open span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+
+/* 選單開啟時的背板：點此關閉選單 */
+.nav-backdrop {
+  position: fixed; inset: 0; z-index: 45;
+  background: rgba(24, 19, 16, .45);
+  opacity: 0; pointer-events: none;
+  transition: opacity .35s ease;
+}
+.nav-backdrop.open { opacity: 1; pointer-events: auto; }
 
 /* ---------- HERO ---------- */
 .hero {
@@ -254,6 +263,10 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
   transition: opacity .4s, transform .4s;
 }
 .tile:hover::after { opacity: 1; transform: translateY(0); }
+/* 觸控裝置沒有 hover：直接顯示圖說，並提示可點擊 */
+@media (hover: none) {
+  .tile::after { opacity: 1; transform: none; }
+}
 
 /* ---------- CONTACT ---------- */
 .contact-inner { max-width: var(--maxw); margin: 0 auto; text-align: center; }
@@ -269,15 +282,16 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
   background: var(--coffee); padding: 30px 18px;
   display: flex; flex-direction: column; gap: 10px;
   text-decoration: none; transition: background .35s;
+  min-width: 0;
 }
 .contact-card:hover { background: #46382e; }
 .contact-card .label { font-size: .72rem; letter-spacing: .34em; color: var(--gold-soft); }
-.contact-card .value { font-size: 1rem; color: var(--cream); letter-spacing: .08em; }
+.contact-card .value { font-size: 1rem; color: var(--cream); letter-spacing: .08em; overflow-wrap: anywhere; }
 
 /* ---------- FOOTER ---------- */
 .footer {
   background: #241d18; color: rgba(245,240,232,.55);
-  text-align: center; padding: 34px var(--pad);
+  text-align: center; padding: 34px var(--pad) calc(34px + env(safe-area-inset-bottom, 0px));
   font-size: .8rem; letter-spacing: .22em;
 }
 .footer .fine { margin-top: 8px; font-size: .68rem; letter-spacing: .12em; color: rgba(245,240,232,.35); }
@@ -300,7 +314,10 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
   font-size: .85rem; letter-spacing: .14em;
 }
 .lb-close {
-  position: absolute; top: 18px; right: 26px;
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  right: calc(26px + env(safe-area-inset-right, 0px));
+  padding: 12px; margin: -12px; /* 觸控目標扩至 ~46px，視覺位置不變 */
   background: none; border: 0; color: var(--cream);
   font-size: 2.4rem; line-height: 1; cursor: pointer; opacity: .7;
   transition: opacity .3s, transform .3s;
@@ -345,6 +362,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .nav-toggle { display: block; position: relative; z-index: 60; }
   .services-grid { grid-template-columns: 1fr; }
   .project-grid.cols-3 { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .nav-links a { padding: 10px 0; }
   .hero { padding-top: 100px; }
   .hero-seal { right: 8px; }
 }

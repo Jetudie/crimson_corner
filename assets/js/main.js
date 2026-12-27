@@ -13,17 +13,22 @@
   // ===== Mobile menu =====
   var toggle = document.getElementById("navToggle");
   var links = document.getElementById("navLinks");
-  toggle.addEventListener("click", function () {
-    var open = links.classList.toggle("open");
+  var backdrop = document.getElementById("navBackdrop");
+  function setMenu(open) {
+    links.classList.toggle("open", open);
     toggle.classList.toggle("open", open);
+    backdrop.classList.toggle("open", open);
     document.body.style.overflow = open ? "hidden" : "";
+  }
+  toggle.addEventListener("click", function () {
+    setMenu(!links.classList.contains("open"));
   });
+  backdrop.addEventListener("click", function () { setMenu(false); });
   links.addEventListener("click", function (e) {
-    if (e.target.tagName === "A") {
-      links.classList.remove("open");
-      toggle.classList.remove("open");
-      document.body.style.overflow = "";
-    }
+    if (e.target.tagName === "A") setMenu(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && links.classList.contains("open")) setMenu(false);
   });
 
   // ===== Reveal on scroll =====
